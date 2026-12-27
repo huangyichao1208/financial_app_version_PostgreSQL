@@ -15,7 +15,7 @@ DAY = date(2026, 6, 12)
 
 
 @pytest.fixture
-def service(tmp_path, monkeypatch):
+def service(database_url, monkeypatch):
     """Use a fixed Friday and separate market database for each test."""
     monkeypatch.setattr(MarketSentimentService, "target_date", staticmethod(lambda: DAY))
     api = Mock(spec=AKShareClient)
@@ -27,14 +27,14 @@ def service(tmp_path, monkeypatch):
         pd.DataFrame({"代码": ["000001", "600030", "300014"]}),
         pd.DataFrame({"代码": ["002648"]}),
     )
-    return MarketSentimentService(api, MarketRepository(tmp_path / "test.sqlite3"))
+    return MarketSentimentService(api, MarketRepository(database_url))
 
 
 @pytest.fixture
 def client(service):
     """Use the same paths and API client for web and collector tests."""
     server = FinancialAppServer(client=service.client)
-    server.app.config.update(TESTING=True, DATABASE=service.repository.database_path)
+    server.app.config.update(TESTING=True, DATABASE=service.repository.database_url)
     return server.app.test_client()
 
 

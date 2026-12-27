@@ -5,10 +5,10 @@ from note_repository import NoteRepository
 
 
 @pytest.fixture
-def client(tmp_path):
+def client(database_url):
     """Keep test notes and memberships in a temporary database."""
     server = FinancialAppServer()
-    server.app.config.update(TESTING=True, DATABASE=tmp_path / "test.sqlite3")
+    server.app.config.update(TESTING=True, DATABASE=database_url)
     watchlists = server.get_watchlist_repository()
     watchlists.save_stock("resources", "002648", "卫星化学")
     watchlists.save_stock("info_gap", "002648", "卫星化学")
@@ -46,9 +46,9 @@ def test_note_lifecycle(client):
     assert client.get(edit_url).status_code == 404
 
 
-def test_notes_survive_reopening(tmp_path):
+def test_notes_survive_reopening(database_url):
     """Keep new notes first even after editing an older note."""
-    path = tmp_path / "test.sqlite3"
+    path = database_url
     notes = NoteRepository(path)
     first = notes.add_note("002648", "One", "Original")
     second = notes.add_note("002648", "Two", "Another")

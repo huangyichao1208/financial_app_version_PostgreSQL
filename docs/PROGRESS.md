@@ -1,8 +1,16 @@
 # Rebuild handoff
 
-**Current phase — Mobile watchlist layout implemented locally and uncommitted.** FR-19 and FR-20 are committed as b8e936f and 9bbb845.
+**Current phase — FR-21 PostgreSQL storage verified locally in `financial_app_version_PostgreSQL`.**
 
-**Next step — Review the mobile watchlist layout before committing.**
+**Next step — FR-22: inspect a consistent SQLite snapshot and map its existing records to the nine PostgreSQL tables before trial import.**
+
+## FR-21 — 2026-12-27
+
+- Replaced SQLite in the four repositories with Psycopg. Added an explicit initializer for nine tables and four default watchlists. Flask and the sentiment collector share `DATABASE_URL`.
+- Verified all 97 existing tests against isolated schemas in a temporary local PostgreSQL 19 beta instance. Two existing py_mini_racer deprecation warnings remain.
+- Initialized a separate empty app database with `uv run database.py`. The collector entry point saved both indicators using mocked AKShare responses. Flask started with the normal command and served the home page and saved break rate over loopback.
+- The temporary database was used only for FR-21 verification. A persistent local database and the Linux deployment have yet to be configured. The original SQLite file is reserved for FR-22.
+- FR-21 edits are uncommitted. The existing `.gitignore` and `studynotes/notes.md` edits were preserved. The previous handoff described the responsive layout as uncommitted. It was already committed as `c052d10`.
 
 ## Mobile watchlists — 2026-12-26
 
@@ -119,3 +127,4 @@
 - 2026-12-21 — Extended both indicators to a shared 14-day backfill with manual and scheduled entry points.
 - 2026-12-24 — Implemented FR-19 source filtering and legacy JSON support.
 - 2026-12-26 — Verified responsive watchlist navigation, forms and stock cards.
+- 2026-12-27 — Completed FR-21 PostgreSQL conversion and empty-database verification on macOS.

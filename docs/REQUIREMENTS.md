@@ -234,3 +234,17 @@ FR-08 originally used `constants.py` to manage `QUARTERS`, `CATEGORIES` and `COM
 ### Changed
 
 - Keep navigation, forms and stock actions accessible without horizontal scrolling. Display each stock as a card at widths up to 600 px.
+
+
+## FR-21 — PostgreSQL storage
+
+### Added
+
+- Initialize an empty PostgreSQL database with nine tables and four default watchlists using `uv run database.py`.
+- Verify application behavior against isolated schemas in a dedicated PostgreSQL test database.
+
+### Changed
+
+- Use `DATABASE_URL` for Flask and the sentiment collector. Keep `uv run financial_app_server.py` as the web entry point.
+- Preserve watchlist ordering and membership, note IDs and company scoping, cache refresh behavior, and daily sentiment history on PostgreSQL.
+- Import existing SQLite records in FR-22. Quarterly gap-stock records continue to load from JSON.

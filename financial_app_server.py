@@ -21,7 +21,7 @@ class FinancialAppServer:
         """Create one Flask app and share its AKShare client across features."""
         self.app = Flask(__name__)
         folder = Path(__file__).parent
-        self.app.config["DATABASE"] = MarketRepository.DEFAULT_DB
+        self.app.config["DATABASE"] = None
         self.app.config["STOCK_FILE"] = folder / "data/gapstocks/gapstock_20260630.json"
         self.client = AKShareClient() if client is None else client
         self.register_routes()
@@ -239,7 +239,10 @@ class FinancialAppServer:
             return redirect(url_for("index", category=category, missing=query))
 
         code, name = match
-        repository.save_stock(category, code, name)
+        try:
+            repository.save_stock(category, code, name)
+        except ValueError as error:
+            abort(400, str(error))
         return redirect(url_for("index", category=category))
 
     def refresh_company_section(self, category, code, section):

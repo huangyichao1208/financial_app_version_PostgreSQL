@@ -2,7 +2,6 @@
 
 import argparse
 from datetime import date
-from pathlib import Path
 
 from akshare_client import AKShareClient
 from market_repository import MarketRepository
@@ -29,12 +28,11 @@ def collect(service, day=None):
 
 
 def main():
-    """Use the web app's database unless an explicit test path is supplied."""
+    """Use the web app's database configured by DATABASE_URL."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", type=date.fromisoformat, help="Refresh both indicators for YYYY-MM-DD")
-    parser.add_argument("--db", type=Path, default=MarketRepository.DEFAULT_DB)
     args = parser.parse_args()
-    service = MarketSentimentService(AKShareClient(), MarketRepository(args.db))
+    service = MarketSentimentService(AKShareClient(), MarketRepository(None))
     if args.date and args.date > service.target_date():
         parser.error("Choose a date through " + service.target_date().isoformat() + ".")
     return collect(service, args.date)

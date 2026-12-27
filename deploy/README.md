@@ -10,8 +10,10 @@ leave existing rows intact. Check the journal for individual dates.
 
 ## Install
 
-Use the same Linux account and checkout as Flask so both use the same
-`watchlists.sqlite3`. From the project root, with uv and systemd available, run
+Set the collector’s `DATABASE_URL` to the same initialized PostgreSQL database
+as Flask. In the installed service, add an `EnvironmentFile=` entry under
+`[Service]` pointing to a private local file containing `DATABASE_URL=...`.
+From the project root, with uv and systemd available, run
 
 ```sh
 uv sync --locked

@@ -33,10 +33,10 @@ def test_completed_quarters():
 
 
 @pytest.fixture
-def client(tmp_path, monkeypatch):
+def client(database_url, monkeypatch):
     """Use three known quarters and an isolated database for the same stock in two lists."""
     server = FinancialAppServer()
-    server.app.config.update(TESTING=True, DATABASE=tmp_path / "test.sqlite3")
+    server.app.config.update(TESTING=True, DATABASE=database_url)
     for category in ("resources", "info_gap"):
         server.get_watchlist_repository().save_stock(category, "002648", "卫星化学")
     monkeypatch.setattr(CompanyService, "period_candidates",

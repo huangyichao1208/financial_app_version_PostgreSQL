@@ -358,4 +358,43 @@ Execution Flow
 ```
 
 Key takeaway: JavaScript handles client-side interactions, while Flask handles server-side business logic and database operations.
+
 --- 
+
+## 数据库迁移
+改动哪些文件？
+
+| 文件 | 现在负责什么 | FR-21 改动思路 |
+| --- | --- | --- |
+| `watchlist_repository.py` | 保存自选股分组和分组里的股票 | 改用 PostgreSQL 连接，调整增删改查。验证能创建空分组，且同一只股票在同一分组里只保存一次。 |
+| `note_repository.py` | 保存和编辑公司笔记 | 由 PostgreSQL 自动生成笔记编号，用 `RETURNING id` 取代 SQLite 的 `lastrowid`。 |
+| `company_profile_repository.py` | 缓存公司基本资料、股东报告、年报和研报 | 调整连接和 SQL 参数，沿用 `ON CONFLICT` 更新逻辑，第一轮保留现有的 JSON 文本格式。 |
+| `market_repository.py` | 保存和查询每日成交额、炸板率 | 调整连接和 SQL 参数，保留按日期查询和更新的逻辑，验证网页和定时采集脚本都能使用同一个数据库。 |
+
+```bash
+# 每次要这样，接可以启动post数据库
+brew services run postgresql@18
+用完先按 Ctrl+C 关 Flask，再运行 brew services stop postgresql@18 关数据库
+
+"$(brew --prefix postgresql@18)/bin/createdb" financial_app # 在正在运行的 PostgreSQL 里创建一个叫 financial_app 的空数据库
+
+export DATABASE_URL='postgresql://localhost/financial_app'
+uv run database.py
+uv run financial_app_server.py
+```
+
+- 如何查看post数据库，无图形界面
+```sql
+1 在 Terminal 新开一个标签页，用 psql 打开你的 financial_app 数据库：
+"$(brew --prefix postgresql@18)/bin/psql" -h localhost -d financial_app
+
+2 看到 financial_app=> 后，输入下面的查询，就能看到你刚加入的公司、股票代码和所属分组：
+SELECT w.name AS watchlist, s.code, s.name AS company
+FROM categorized_stocks AS s
+JOIN watchlists AS w ON w.category = s.category;
+
+3 
+- \dt 查看所有表。
+- SHOW data_directory; 查看 PostgreSQL 在 Mac 上存放数据的目录。
+- \q 退出 psql。
+```

@@ -8,10 +8,10 @@ from financial_app_server import FinancialAppServer
 
 
 @pytest.fixture
-def client(tmp_path):
+def client(database_url):
     """Save one stock in two watchlists using a temporary database."""
     server = FinancialAppServer()
-    server.app.config.update(TESTING=True, DATABASE=tmp_path / "test.sqlite3")
+    server.app.config.update(TESTING=True, DATABASE=database_url)
     for category in ("resources", "info_gap"):
         server.get_watchlist_repository().save_stock(category, "920019", "铜冠矿建")
     return server.app.test_client()

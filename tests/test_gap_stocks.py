@@ -4,11 +4,11 @@ from financial_app_server import app
 
 
 @pytest.fixture
-def stock_file(tmp_path, monkeypatch):
+def stock_file(tmp_path, database_url, monkeypatch):
     path = tmp_path / "gapstock_20250331.json"
     # obj["name"] = value, change value use "setitem"
     monkeypatch.setitem(app.config, "STOCK_FILE", path)
-    monkeypatch.setitem(app.config, "DATABASE", tmp_path / "test.sqlite3")
+    monkeypatch.setitem(app.config, "DATABASE", database_url)
     return path
 
 

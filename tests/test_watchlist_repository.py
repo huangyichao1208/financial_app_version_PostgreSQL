@@ -1,9 +1,9 @@
 from watchlist_repository import WatchlistRepository
 
 
-def test_update_and_reopen(tmp_path):
+def test_update_and_reopen(database_url):
     """A second repository sees one updated row without needing Flask."""
-    path = tmp_path / "watchlists.sqlite3"
+    path = database_url
     repository = WatchlistRepository(path)
     repository.save_stock("resources", "002648", "Old name")
     repository.save_stock("resources", "002648", "卫星化学")
@@ -15,9 +15,9 @@ def test_update_and_reopen(tmp_path):
     assert rows[0]["name"] == "卫星化学"
 
 
-def test_custom_category_persistence(tmp_path):
+def test_custom_category_persistence(database_url):
     """Keep existing memberships and empty custom lists when reopening SQLite."""
-    path = tmp_path / "watchlists.sqlite3"
+    path = database_url
     repository = WatchlistRepository(path)
     repository.save_stock("resources", "002648", "卫星化学")
     category = repository.add_category("新能源")
@@ -27,9 +27,9 @@ def test_custom_category_persistence(tmp_path):
     assert reopened.get_stock("resources", "002648")["name"] == "卫星化学"
 
 
-def test_delete_and_recreate_category(tmp_path):
+def test_delete_and_recreate_category(database_url):
     """Reusing a deleted name creates a new list without the old memberships."""
-    path = tmp_path / "watchlists.sqlite3"
+    path = database_url
     repository = WatchlistRepository(path)
     category = repository.add_category("Tech")
     repository.save_stock(category, "002648", "卫星化学")

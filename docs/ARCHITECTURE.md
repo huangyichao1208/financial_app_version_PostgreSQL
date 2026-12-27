@@ -212,3 +212,19 @@ All paths, methods and endpoints are unchanged. Flask registers the static route
 | Select | `financial_app_server.py` | `selected_period()`, `gap_stocks()` | FinancialAppServer → GapStockRepository | Default the GET parameter to yg, validate it against SOURCES and sort the filtered events by gain, then newest announcement. |
 | Read | `gap_stock_repository.py` | `load_stocks()` | GapStockRepository → quarterly JSON | Supply yg in memory for missing 来源 keys. The repository defaults to all so find_stock() and get_stock() can still locate KB and BG records. |
 | Display | `templates/gap_stocks.html`, `static/css/gap_stocks.css` | GET form and table | Flask → Jinja | Preserve the source selection, show text and color for each source and count events even when a stock appears twice. |
+
+
+## FR-21 — PostgreSQL storage
+
+The repository descriptions for FR-05 through FR-20 record the original SQLite
+implementation. FR-21 uses the following storage flow.
+
+| Flow | Python files | Functions or methods | Relationship and responsibility |
+| --- | --- | --- | --- |
+| Initialize an empty database | `database.py`, `schema.sql` | `initialize()`, `connect()` | Build all tables and seed default watchlists in a single transaction. Initialize separately from requests so opening a page performs no schema changes. |
+| Connect | `financial_app_server.py`, `collect_sentiment.py`, `database.py` | `FinancialAppServer` repository accessors, `main()`, `connect()` | Both entry points pass database configuration to their repositories. The shared helper reads `DATABASE_URL` when no URL is injected. Each repository operation opens a connection which commits on success, rolls back on error, and closes at scope exit. |
+| Manage watchlists | `watchlist_repository.py` | `list_categories()`, `add_category()`, `delete_category()`, `save_stock()` | The watchlist identity position preserves creation order. A foreign key cascades membership deletion and prevents orphan entries. |
+| Manage notes | `note_repository.py` | `add_note()`, `get_note()`, `update_note()`, `delete_note()` | PostgreSQL generates and returns the ID through `RETURNING`. The identity accepts explicit IDs for the future import. |
+| Cache company data | `company_profile_repository.py` | `get_info()`, `save_info()`, and report read/write methods | Preserve text JSON snapshots and targeted conflict updates so service and template data formats stay consistent. |
+| Persist sentiment | `market_repository.py` | `save_amount()`, `save_break_rate()`, `list_amounts()`, `list_break_rates()` | Flask and the collector share date-keyed histories. Double precision preserves the original SQLite floating-point precision. |
+| Isolate tests | `tests/conftest.py` | `database_factory()`, `database_url()` | Give each database test its own PostgreSQL schema and clean it up after the test. |

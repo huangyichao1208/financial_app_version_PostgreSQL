@@ -8,14 +8,14 @@ from company_service import CompanyService
 
 
 @pytest.fixture
-def client(tmp_path, monkeypatch):
+def client(tmp_path, database_url, monkeypatch):
     """Keep test data separate from personal watchlists."""
     path = tmp_path / "gapstock_20260630.json"
     path.write_text("""[
       {"股票简称":"卫星化学","股票代码":"002648","公告日期":"2026-06-23","跳空涨幅":0.096}
     ]""", encoding="utf-8")
     monkeypatch.setitem(app.config, "STOCK_FILE", path)
-    monkeypatch.setitem(app.config, "DATABASE", tmp_path / "test.sqlite3")
+    monkeypatch.setitem(app.config, "DATABASE", database_url)
     monkeypatch.setattr(AKShareClient, "get_profile", lambda self, code: {})
     monkeypatch.setattr(AKShareClient, "get_business", lambda self, code: {})
     monkeypatch.setattr(AKShareClient, "get_shareholders", lambda self, code, period: [])

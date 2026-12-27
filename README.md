@@ -6,7 +6,7 @@ Built using:
 
 - Backend: Python, Flask
 - Frontend: HTML, CSS, JavaScript, Jinja2
-- Database: SQLite
+- Database: PostgreSQL
 - Financial Data: AKShare
 - Package Manager: uv
 - Testing: pytest
@@ -36,21 +36,39 @@ See [gap_stock_json_extract](https://github.com/huangyichao1208/gap_stock_json_e
 
 ## Getting Started
 
-In the project directory, you can run the following commands.
+Start a local PostgreSQL server and create an empty app database and a separate
+test database. For an existing local PostgreSQL installation with command-line
+tools configured for your development role, create them once with:
 
-### `uv sync`
+```sh
+createdb financial_app
+createdb financial_app_test
+```
 
-Installs the required dependencies and creates a virtual environment.
+From the project directory:
 
-### `uv run financial_app_server.py`
+```sh
+uv sync --locked
+export DATABASE_URL='postgresql://localhost/financial_app'
+uv run database.py
+uv run financial_app_server.py
+```
 
-Runs the application in development mode.
+Adjust the connection string for your role, port and authentication setup.
+`uv run database.py` initializes the empty app database once, including the
+four default watchlists. Run only the last command on subsequent launches while
+PostgreSQL is running and `DATABASE_URL` is set.
 
-Open [http://localhost:5000](http://localhost:5000) to view it in your browser.
+Open [http://localhost:5000](http://localhost:5000) in your browser.
 
-### `uv run pytest`
+Run the tests against the separate database:
 
-Runs the automated test suite.
+```sh
+TEST_DATABASE_URL='postgresql://localhost/financial_app_test' uv run python -m pytest
+```
+
+Database tests create and remove their own schemas. The test role needs
+permission to create schemas in the test database.
 
 ### `uv run collect_sentiment.py`
 

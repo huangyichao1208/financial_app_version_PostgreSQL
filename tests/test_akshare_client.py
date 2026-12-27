@@ -39,7 +39,7 @@ def test_unconfirmed_stock(monkeypatch):
 
 
 @pytest.mark.parametrize("failed", ["ths", "cninfo"])
-def test_partial_company_info(monkeypatch, failed, tmp_path):
+def test_partial_company_info(monkeypatch, failed, database_url):
     """One failed provider must not hide the other provider's fields."""
     profile = Mock(return_value=pd.DataFrame([{"A股代码": "000066", "办公地址": "Office"}]))
     business = Mock(return_value=pd.DataFrame([{"股票代码": "000066", "产品名称": "Products"}]))
@@ -49,7 +49,7 @@ def test_partial_company_info(monkeypatch, failed, tmp_path):
         profile.side_effect = TimeoutError()
     monkeypatch.setattr("akshare_client.ak.stock_profile_cninfo", profile)
     monkeypatch.setattr("akshare_client.ak.stock_zyjs_ths", business)
-    repository = CompanyProfileRepository(tmp_path / "test.sqlite3")
+    repository = CompanyProfileRepository(database_url)
     fields = CompanyService(AKShareClient(), repository).get_company_info("000066")["fields"]
     assert fields["Product Names"] == (None if failed == "ths" else "Products")
     assert fields["Office Address"] == (None if failed == "cninfo" else "Office")
