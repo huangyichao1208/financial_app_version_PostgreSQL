@@ -70,6 +70,24 @@ TEST_DATABASE_URL='postgresql://localhost/financial_app_test' uv run python -m p
 Database tests create and remove their own schemas. The test role needs
 permission to create schemas in the test database.
 
+### Import existing SQLite data
+
+With PostgreSQL running and the target already initialized, set
+`DATABASE_URL` to the target database. Preview the import, then apply it once
+the counts and target are confirmed.
+
+```sh
+uv run migrate_sqlite.py watchlists.sqlite3
+uv run migrate_sqlite.py watchlists.sqlite3 --apply
+```
+
+The importer takes a consistent read-only snapshot of the SQLite file. It
+reports the SQLite count, new rows and resulting total for each table. It
+keeps existing PostgreSQL-only records and skips identical rows. When cached
+content matches, it also keeps the existing PostgreSQL fetch timestamp. A row with
+the same key and different values, or a conflicting watchlist name, stops
+the import. The write and row verification complete in one transaction.
+
 ### `uv run collect_sentiment.py`
 
 Collects missing market sentiment data from the last 14 calendar days.

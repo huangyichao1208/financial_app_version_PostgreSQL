@@ -1,8 +1,20 @@
 # Rebuild handoff
 
-**Current phase — FR-21 PostgreSQL storage verified locally in `financial_app_version_PostgreSQL`.**
+**Current phase — FR-22 complete. The local SQLite snapshot was imported into the active PostgreSQL `financial_app` database.**
 
-**Next step — FR-22: inspect a consistent SQLite snapshot and map its existing records to the nine PostgreSQL tables before trial import.**
+**Next step — FR-23: prepare PostgreSQL and Flask on the old desktop for a parallel Tailscale deployment check.**
+
+## FR-22 — 2026-12-27
+
+- Backed up the active local `financial_app` database to `/private/tmp/financial-app-fr22.eFtLLnjZ/financial_app.dump` before importing. Verified the backup archive could be listed.
+- The preview found 16 matching cache entries whose only difference was `fetched_at`. The importer now keeps PostgreSQL timestamps for matching cache content and still rejects differences in the data itself.
+- The second preview succeeded. Applied 33 new rows, then verified that 富瀚微 (300613) remained in Information Gap and both sentiment histories contained 11 dates. A post-import preview found zero pending rows. The SQLite hashes were unchanged.
+- All 101 tests passed on PostgreSQL 18.7 with the two existing py_mini_racer warnings. The FR-22 code and document changes are uncommitted.
+
+- The SQLite files in the original and PostgreSQL workspaces matched byte for byte. The local snapshot contains 54 rows across nine tables and no surviving notes. The importer reads it through SQLite's read-only backup API.
+- An isolated PostgreSQL 18.7 trial database reused four identical default watchlists, inserted 50 rows and verified every table. A second apply inserted zero rows. Flask served the imported stock and both 11-day histories without calling AKShare.
+- All 100 tests passed with the two existing py_mini_racer warnings. Migration coverage includes dry run, existing PostgreSQL-only records, conflicting records, rollback, leading-zero codes, Chinese note text, preserved note IDs and the next generated ID.
+- Changes are uncommitted. The active `financial_app` database and original SQLite files were not modified in this trial.
 
 ## FR-21 — 2026-12-27
 
@@ -10,7 +22,7 @@
 - Verified all 97 existing tests against isolated schemas in a temporary local PostgreSQL 19 beta instance. Two existing py_mini_racer deprecation warnings remain.
 - Initialized a separate empty app database with `uv run database.py`. The collector entry point saved both indicators using mocked AKShare responses. Flask started with the normal command and served the home page and saved break rate over loopback.
 - The temporary database was used only for FR-21 verification. A persistent local database and the Linux deployment have yet to be configured. The original SQLite file is reserved for FR-22.
-- FR-21 edits are uncommitted. The existing `.gitignore` and `studynotes/notes.md` edits were preserved. The previous handoff described the responsive layout as uncommitted. It was already committed as `c052d10`.
+- FR-21 was committed as `53a3575`. The existing `.gitignore` and `studynotes/notes.md` edits were preserved. The previous handoff described the responsive layout as uncommitted. It was already committed as `c052d10`.
 
 ## Mobile watchlists — 2026-12-26
 
@@ -128,3 +140,5 @@
 - 2026-12-24 — Implemented FR-19 source filtering and legacy JSON support.
 - 2026-12-26 — Verified responsive watchlist navigation, forms and stock cards.
 - 2026-12-27 — Completed FR-21 PostgreSQL conversion and empty-database verification on macOS.
+- 2026-12-27 — Verified the FR-22 SQLite importer against an isolated PostgreSQL 18.7 database.
+- 2026-12-27 — Imported and verified the SQLite snapshot in the active local PostgreSQL database.

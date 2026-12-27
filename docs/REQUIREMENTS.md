@@ -248,3 +248,13 @@ FR-08 originally used `constants.py` to manage `QUARTERS`, `CATEGORIES` and `COM
 - Use `DATABASE_URL` for Flask and the sentiment collector. Keep `uv run financial_app_server.py` as the web entry point.
 - Preserve watchlist ordering and membership, note IDs and company scoping, cache refresh behavior, and daily sentiment history on PostgreSQL.
 - Import existing SQLite records in FR-22. Quarterly gap-stock records continue to load from JSON.
+
+
+## FR-22 — SQLite data import
+
+### Added
+
+- Preview an import from a consistent read-only SQLite snapshot into an initialized PostgreSQL database. Report source, new and final row counts for all nine app tables.
+- Apply the import in one transaction and verify each row against the expected result. Preserve identical matches and PostgreSQL-only records. Keep the PostgreSQL fetch timestamp when the rest of the cache row matches. Reject differing content with the same key and roll back if verification or a write fails.
+- Preserve stock codes as text, the source order of new watchlists, existing note IDs and the SQLite note ID high-water mark.
+- Verify the real SQLite snapshot against a separate PostgreSQL database before importing into the active database.

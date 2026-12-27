@@ -228,3 +228,13 @@ implementation. FR-21 uses the following storage flow.
 | Cache company data | `company_profile_repository.py` | `get_info()`, `save_info()`, and report read/write methods | Preserve text JSON snapshots and targeted conflict updates so service and template data formats stay consistent. |
 | Persist sentiment | `market_repository.py` | `save_amount()`, `save_break_rate()`, `list_amounts()`, `list_break_rates()` | Flask and the collector share date-keyed histories. Double precision preserves the original SQLite floating-point precision. |
 | Isolate tests | `tests/conftest.py` | `database_factory()`, `database_url()` | Give each database test its own PostgreSQL schema and clean it up after the test. |
+
+
+## FR-22 — SQLite data import
+
+| Flow | Python files | Functions or methods | Relationship and responsibility |
+| --- | --- | --- | --- |
+| Snapshot | `migrate_sqlite.py` | `read_snapshot()` | SQLite's backup API copies a consistent view into memory from a read-only connection. Missing tables from SQLite's lazy initialization count as empty. Explicit column mappings and boolean conversion preserve the expected PostgreSQL values. |
+| Compare | `migrate_sqlite.py`, `database.py` | `migrate()`, `read_table()`, `connect()` | A table lock allows readers while serializing writers during the merge. Primary keys identify matching records and conflicts. Cache comparison excludes the fetch timestamp so identical content keeps its PostgreSQL timestamp. Existing PostgreSQL records stay in place, and new watchlists append in source order. |
+| Write and verify | `migrate_sqlite.py` | `insert_rows()`, `read_table()`, `migrate()` | Insert watchlists before memberships. Compare all rows in each table with the planned merge before committing. Set the next note ID above the imported IDs and historical SQLite allocation when required. |
+| Invoke | `migrate_sqlite.py` | `main()` | Use `DATABASE_URL` for the initialized target. Preview by default and apply only with `--apply`. |
