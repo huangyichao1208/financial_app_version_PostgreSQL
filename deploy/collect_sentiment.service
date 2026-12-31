@@ -1,9 +1,12 @@
 [Unit]
 Description=Collect daily Shanghai and Shenzhen turnover and limit-up break rates
+After=network-online.target postgresql.service
+Wants=network-online.target postgresql.service
 
 [Service]
 Type=oneshot
-WorkingDirectory=%h/apps/financial-app
-EnvironmentFile=%h/.config/financial-app/app.env
-ExecStart=%h/apps/financial-app/.venv/bin/python collect_sentiment.py
+User=yichaohuang
+WorkingDirectory=/home/yichaohuang/apps/financial-app
+EnvironmentFile=/home/yichaohuang/.config/financial-app/app.env
+ExecStart=/home/yichaohuang/apps/financial-app/.venv/bin/python collect_sentiment.py
 TimeoutStartSec=510
