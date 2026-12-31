@@ -1,0 +1,22 @@
+[Unit]
+Description=Financial Research App
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+User=yichaohuang
+WorkingDirectory=/home/yichaohuang/apps/financial-app
+EnvironmentFile=/home/yichaohuang/.config/financial-app/app.env
+
+ExecStart=/home/yichaohuang/apps/financial-app/.venv/bin/gunicorn \
+    --workers 2 \
+    --bind 127.0.0.1:8000 \
+    --timeout 120 \
+    financial_app_server:app
+
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -3,6 +3,7 @@ Description=Collect daily Shanghai and Shenzhen turnover and limit-up break rate
 
 [Service]
 Type=oneshot
-WorkingDirectory=%h/financial_app_version1
-ExecStart=%h/financial_app_version1/.venv/bin/python collect_sentiment.py
+WorkingDirectory=%h/apps/financial-app
+EnvironmentFile=%h/.config/financial-app/app.env
+ExecStart=%h/apps/financial-app/.venv/bin/python collect_sentiment.py
 TimeoutStartSec=510
