@@ -1,0 +1,9 @@
+[Unit]
+Description=Backup Financial App database twice a month
+
+[Timer]
+OnCalendar=*-*-01,15 03:00:00 America/Vancouver
+Persistent=true
+
+[Install]
+WantedBy=timers.target
